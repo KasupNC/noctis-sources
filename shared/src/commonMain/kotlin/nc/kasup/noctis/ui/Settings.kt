@@ -41,6 +41,7 @@ fun RemindersScreen(nav: Nav) {
     var settings by remember { mutableStateOf<ReminderSettings?>(null) }
     LaunchedEffect(Unit) { settings = nav.repo.reminders() }
     val allowed by nav.platform.notificationsAllowed.collectAsState()
+    val exact by nav.platform.exactReminders.collectAsState()
     val s = settings ?: return
 
     fun update(new: ReminderSettings) {
@@ -58,6 +59,14 @@ fun RemindersScreen(nav: Nav) {
             Text("Les notifications sont bloquées", style = MaterialTheme.typography.titleMedium, color = Night.Alert)
             Text("Aucun rappel ne s’affichera tant que Noctis n’a pas l’autorisation du téléphone.", Modifier.padding(top = 4.dp), color = Night.Dim)
             SecondButton("Ouvrir les réglages", Modifier.padding(top = 12.dp)) { nav.platform.openNotificationSettings() }
+        }
+        else if (s.anyEnabled && !exact) Panel(Modifier.padding(bottom = 16.dp)) {
+            Text("Les rappels peuvent être en retard", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Android peut les décaler jusqu’à une heure. Autorisez Noctis dans « Alarmes et rappels » pour qu’ils arrivent à l’heure.",
+                Modifier.padding(top = 4.dp), color = Night.Dim,
+            )
+            SecondButton("Autoriser", Modifier.padding(top = 12.dp)) { nav.platform.openExactSettings() }
         }
         Toggle("Dans la journée", "Pour tester la réalité ou revenir au corps", s.practiceEnabled) { update(s.copy(practiceEnabled = it)) }
         if (s.practiceEnabled) {
@@ -85,10 +94,6 @@ fun RemindersScreen(nav: Nav) {
         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Night.Line)
         Toggle("Au coucher", "Pour poser l’intention de se souvenir, ou d’être lucide", s.eveningEnabled) { update(s.copy(eveningEnabled = it)) }
         if (s.eveningEnabled) HourRow("Heure du soir", s.eveningMinutes) { update(s.copy(eveningMinutes = it)) }
-        if (s.anyEnabled) Text(
-            "Pour économiser la batterie, Android peut décaler un rappel de quelques minutes.",
-            Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodyMedium, color = Night.Dim,
-        )
     }
 }
 

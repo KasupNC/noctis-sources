@@ -17,10 +17,14 @@ interface Platform {
 
     /** Change au retour des réglages du téléphone. */
     val notificationsAllowed: StateFlow<Boolean>
+
+    /** Faux tant qu'Android garde le droit de retarder les rappels, parfois d'une heure. */
+    val exactReminders: StateFlow<Boolean>
     val zone: TimeZone get() = TimeZone.currentSystemDefault()
 
     suspend fun requestNotifications(): Boolean
     fun openNotificationSettings()
+    fun openExactSettings()
     fun reschedule(settings: ReminderSettings)
 
     /** Rend faux si la personne a annulé. */

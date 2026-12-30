@@ -34,9 +34,11 @@ class ScreensTest {
         override val trial = true
         override val remindersSupported = true
         override val notificationsAllowed = MutableStateFlow(true)
+        override val exactReminders = MutableStateFlow(true)
         override val zone = TimeZone.of("Pacific/Noumea")
         override suspend fun requestNotifications() = true
         override fun openNotificationSettings() = Unit
+        override fun openExactSettings() = Unit
         override fun reschedule(settings: ReminderSettings) { scheduled = settings }
         override suspend fun exportFile(name: String, content: String): Boolean { exported = content; return true }
         override suspend fun importFile() = toImport
@@ -178,6 +180,7 @@ class ScreensTest {
         tap("Dans la journée"); waitText("Nombre par jour"); tap("Présence au corps"); tap("Au réveil")
         shot("70-rappels")
         until("alarme posée") { platform.scheduled?.let { it.practiceEnabled && it.morningEnabled && it.kinds.size == 2 } == true }
+        platform.exactReminders.value = false; waitText("Les rappels peuvent être en retard"); shot("72-retard")
         platform.notificationsAllowed.value = false; waitText("Les notifications sont bloquées"); shot("71-bloquees")
     }
 

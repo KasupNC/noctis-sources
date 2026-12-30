@@ -47,8 +47,13 @@ object Reminders {
         if (next != null) intent.putExtra(EXTRA_TARGET, next.target.name).putExtra(EXTRA_AT, next.at.toEpochMilliseconds())
         val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         if (next == null) alarms.cancel(pending)
+        else if (exact(context)) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at.toEpochMilliseconds(), pending)
         else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at.toEpochMilliseconds(), pending)
     }
+
+    /** Avant Android 12, l'heure exacte ne demande rien ; ensuite, la personne l'accorde. */
+    fun exact(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 31 || context.getSystemService<AlarmManager>()!!.canScheduleExactAlarms()
 
     fun allowed(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 

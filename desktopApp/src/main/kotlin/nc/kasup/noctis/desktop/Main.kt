@@ -28,8 +28,10 @@ private object DesktopPlatform : Platform {
     override val trial = true
     override val remindersSupported = false
     override val notificationsAllowed = MutableStateFlow(true)
+    override val exactReminders = MutableStateFlow(true)
     override suspend fun requestNotifications() = true
     override fun openNotificationSettings() = Unit
+    override fun openExactSettings() = Unit
     override fun reschedule(settings: ReminderSettings) = Unit
 
     private fun choose(mode: Int, name: String?): File? {

@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity(), Platform {
     override val remindersSupported = true
     override val notificationsAllowed = MutableStateFlow(true)
 
+    override val exactReminders = MutableStateFlow(true)
+
     private var permission: CompletableDeferred<Boolean>? = null
     private var created: CompletableDeferred<Uri?>? = null
     private var opened: CompletableDeferred<Uri?>? = null
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity(), Platform {
     override fun onResume() {
         super.onResume()
         notificationsAllowed.value = Reminders.allowed(this)
+        exactReminders.value = Reminders.exact(this)
     }
 
     private fun follow(intent: Intent) {
@@ -73,6 +76,10 @@ class MainActivity : ComponentActivity(), Platform {
 
     override fun openNotificationSettings() =
         startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+
+    override fun openExactSettings() {
+        if (Build.VERSION.SDK_INT >= 31) startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+    }
 
     override fun reschedule(settings: ReminderSettings) = Reminders.schedule(this, settings)
 
