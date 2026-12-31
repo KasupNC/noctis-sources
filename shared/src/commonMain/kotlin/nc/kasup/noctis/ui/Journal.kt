@@ -47,6 +47,7 @@ fun HomeScreen(nav: Nav, dreams: List<Dream>, nights: List<NightEntry>, practice
     val summary = nights.find { it.night == key }
     val mine = dreams.filter { it.night == key }
     val reminders by produceState<ReminderSettings?>(null) { value = nav.repo.reminders() }
+    val update = nav.platform.updater?.state?.collectAsState()?.value
     val signs = remember(dreams) { recurringSigns(dreams).take(8) }
 
     TabList {
@@ -57,7 +58,19 @@ fun HomeScreen(nav: Nav, dreams: List<Dream>, nights: List<NightEntry>, practice
                     style = MaterialTheme.typography.titleMedium, color = Night.Dim,
                 )
                 if (nav.platform.remindersSupported) IconButton({ nav.open(Screen.Reminders) }) { Icon(Icons.Outlined.Notifications, "Rappels", tint = Night.Dim) }
+                if (nav.platform.updater != null) IconButton({ nav.open(Screen.Updates) }) { Icon(Icons.Outlined.SystemUpdate, "Mises à jour", tint = Night.Dim) }
                 IconButton({ nav.open(Screen.Data) }) { Icon(Icons.Outlined.Save, "Sauvegarde", tint = Night.Dim) }
+            }
+            val daysLeft = nav.platform.updater?.tokenDaysLeft?.collectAsState()?.value
+            if (daysLeft != null && daysLeft <= 14) Panel(Modifier.padding(top = 8.dp), { nav.open(Screen.Updates) }) {
+                Text(if (daysLeft < 0) "L’accès à GitHub a expiré" else "L’accès à GitHub expire bientôt", style = MaterialTheme.typography.titleMedium)
+                Text("Le renouveler pour garder les mises à jour", color = Night.Lamp, style = MaterialTheme.typography.labelLarge)
+            }
+            update?.release?.let { r ->
+                Panel(Modifier.padding(top = 8.dp), { nav.open(Screen.Updates) }) {
+                    Text("Noctis ${r.versionName} est disponible", style = MaterialTheme.typography.titleMedium)
+                    Text("Mettre à jour", color = Night.Lamp, style = MaterialTheme.typography.labelLarge)
+                }
             }
             Row(Modifier.padding(top = 12.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(

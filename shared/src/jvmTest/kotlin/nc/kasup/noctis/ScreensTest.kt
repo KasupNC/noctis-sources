@@ -26,7 +26,22 @@ import nc.kasup.noctis.ui.App
 /** Parcourt l'application comme une personne, et garde une image de chaque écran dans build/captures. */
 @OptIn(ExperimentalTestApi::class)
 class ScreensTest {
+    private class FakeUpdater : Updater {
+        val calls = mutableListOf<String>()
+        override val needsToken = true
+        override val state = MutableStateFlow<UpdateState>(UpdateState.Idle)
+        override val hasToken = MutableStateFlow(false)
+        override val tokenDaysLeft = MutableStateFlow<Int?>(null)
+        override fun openTokenPage() { calls += "page" }
+        override fun connect(token: String) { calls += "connect $token" }
+        override fun disconnect() { calls += "disconnect" }
+        override fun check() { calls += "check" }
+        override fun install() { calls += "install" }
+        override fun openInstallPermission() { calls += "permission" }
+    }
+
     private class FakePlatform : Platform {
+        override val updater = FakeUpdater()
         var exported: String? = null
         var toImport: String? = null
         var scheduled: ReminderSettings? = null
@@ -182,6 +197,22 @@ class ScreensTest {
         until("alarme posée") { platform.scheduled?.let { it.practiceEnabled && it.morningEnabled && it.kinds.size == 2 } == true }
         platform.exactReminders.value = false; waitText("Les rappels peuvent être en retard"); shot("72-retard")
         platform.notificationsAllowed.value = false; waitText("Les notifications sont bloquées"); shot("71-bloquees")
+    }
+
+    @Test fun `mises à jour`() = run {
+        val u = platform.updater
+        val release = Release("0.1.0.3", 10003, "a.apk", 7_060_926, "0".repeat(64), listOf("Cherchez un rêve par émotion.", "Des rappels plus ponctuels."))
+        onNode(hasContentDescription("Mises à jour")).performClick(); waitText("Relier Noctis à GitHub"); shot("100-relier")
+        tap("Ouvrir GitHub"); onNode(hasSetTextAction()).performScrollTo().performTextInput(" github_pat_x\n"); tap("Relier")
+        assertEquals(listOf("page", "connect github_pat_x"), u.calls)
+        u.state.value = UpdateState.Failed("GitHub refuse cet accès : il est mal copié, expiré ou supprimé."); waitText("mal copié"); shot("101-refus")
+        u.hasToken.value = true; u.state.value = UpdateState.UpToDate; waitText("Noctis est à jour"); shot("102-a-jour"); tap("Chercher maintenant")
+        u.state.value = UpdateState.Available(release); waitText("0.1.0.3 est disponible"); shot("103-disponible"); tap("Mettre à jour")
+        u.state.value = UpdateState.NeedsPermission(release); waitText("Une autorisation est nécessaire"); shot("104-autorisation"); tap("Ouvrir le réglage")
+        u.state.value = UpdateState.Downloading(release, 0.4f); waitText("40 %"); shot("105-telechargement")
+        assertEquals(listOf("check", "install", "permission"), u.calls.drop(2))
+        u.state.value = UpdateState.Available(release); u.tokenDaysLeft.value = 5
+        onNode(hasContentDescription("Retour")).performClick(); waitText("0.1.0.3 est disponible"); waitText("expire bientôt"); shot("106-accueil")
     }
 
     @Test fun sauvegarde() = run {

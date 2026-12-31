@@ -22,6 +22,7 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("noctis.versionCode").get().toInt()
         versionName = providers.gradleProperty("noctis.versionName").get()
+        buildConfigField("String", "UPDATE_HOST", "\"https://api.github.com\"")
     }
 
     signingConfigs {
@@ -49,6 +50,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Pour essayer une mise à jour complète avec un faux GitHub (scripts/faux-github.py).
+            providers.gradleProperty("noctis.updateHost").orNull?.let { buildConfigField("String", "UPDATE_HOST", "\"$it\"") }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -72,4 +77,5 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     implementation(libs.coroutines.android)
+    testImplementation(libs.junit)
 }

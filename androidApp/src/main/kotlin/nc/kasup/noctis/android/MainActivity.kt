@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity(), Platform {
     override val remindersSupported = true
     override val notificationsAllowed = MutableStateFlow(true)
 
+    override val updater get() = app.updater
     override val exactReminders = MutableStateFlow(true)
 
     private var permission: CompletableDeferred<Boolean>? = null
@@ -59,6 +60,7 @@ class MainActivity : ComponentActivity(), Platform {
         super.onResume()
         notificationsAllowed.value = Reminders.allowed(this)
         exactReminders.value = Reminders.exact(this)
+        app.updater.onResume()
     }
 
     private fun follow(intent: Intent) {

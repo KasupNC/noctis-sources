@@ -63,7 +63,7 @@ fun RemindersScreen(nav: Nav) {
         else if (s.anyEnabled && !exact) Panel(Modifier.padding(bottom = 16.dp)) {
             Text("Les rappels peuvent être en retard", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Android peut les décaler jusqu’à une heure. Autorisez Noctis dans « Alarmes et rappels » pour qu’ils arrivent à l’heure.",
+                "Android peut les décaler jusqu’à une heure. Autorisez Noctis dans «\u00A0Alarmes et rappels\u00A0» pour qu’ils arrivent à l’heure.",
                 Modifier.padding(top = 4.dp), color = Night.Dim,
             )
             SecondButton("Autoriser", Modifier.padding(top = 12.dp)) { nav.platform.openExactSettings() }
@@ -116,7 +116,7 @@ fun DataScreen(nav: Nav) {
     Page("Sauvegarde", nav::back) {
         Text("Votre journal reste sur cet appareil", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Noctis n’envoie rien sur Internet. Si vous perdez l’appareil ou désinstallez l’application, seul un fichier de sauvegarde permet de tout retrouver.",
+            "Noctis n’envoie jamais votre journal sur Internet. Si vous perdez l’appareil ou désinstallez l’application, seul un fichier de sauvegarde permet de tout retrouver.",
             Modifier.padding(top = 8.dp, bottom = 24.dp), style = MaterialTheme.typography.bodyLarge, color = Night.Dim,
         )
         MainButton("Enregistrer une sauvegarde") {

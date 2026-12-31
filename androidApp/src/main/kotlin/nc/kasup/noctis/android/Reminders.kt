@@ -30,12 +30,14 @@ object Reminders {
     const val EXTRA_AT = "nc.kasup.noctis.AT"
     private const val PRACTICE = "practice"
     private const val NIGHT = "night"
+    private const val UPDATES = "updates"
 
     fun createChannels(context: Context) {
         context.getSystemService<NotificationManager>()!!.createNotificationChannels(
             listOf(
                 NotificationChannel(PRACTICE, "Tests et présence", NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(NIGHT, "Réveil et coucher", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(UPDATES, "Mises à jour", NotificationManager.IMPORTANCE_LOW),
             ),
         )
     }
@@ -57,17 +59,31 @@ object Reminders {
 
     fun allowed(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
+    private fun mayNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    fun showUpdated(context: Context) {
+        if (!mayNotify(context)) return
+        val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val notification = NotificationCompat.Builder(context, UPDATES)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Noctis est à jour").setContentText("Version ${BuildConfig.VERSION_NAME}. Touchez pour l’ouvrir.")
+            .setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .build()
+        NotificationManagerCompat.from(context).notify(3, notification)
+    }
+
     @SuppressLint("MissingPermission")
     fun show(context: Context, target: ReminderTarget) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (!mayNotify(context)) return
         val (title, text) = when (target) {
             ReminderTarget.REALITY_TEST -> "Êtes-vous en train de rêver ?" to "Prenez une minute pour un test de la réalité."
             ReminderTarget.REALITY_ANALYSIS -> "Regardez autour de vous" to "Qu’est-ce qui est inhabituel ? Faites une analyse de la réalité."
             ReminderTarget.BODY_PRESENCE -> "Revenez à votre corps" to "Quelques minutes de présence au corps."
             ReminderTarget.MORNING -> "Que reste-t-il de votre nuit ?" to "Notez une image ou une émotion avant qu’elle ne s’efface."
-            ReminderTarget.EVENING -> "Avant de dormir" to "Dites-vous : « Cette nuit, je me souviendrai de mes rêves. »"
+            ReminderTarget.EVENING -> "Avant de dormir" to "Dites-vous : «\u00A0Cette nuit, je me souviendrai de mes rêves.\u00A0»"
         }
         val open = Intent(context, MainActivity::class.java)
             .putExtra(EXTRA_TARGET, target.name)
@@ -108,5 +124,9 @@ class ReminderReceiver : BroadcastReceiver() {
 }
 
 class RescheduleReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = reschedule(context)
+    override fun onReceive(context: Context, intent: Intent) {
+        // Android ferme l'application pour la mettre à jour : dire que c'est fini, et comment revenir.
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Reminders.showUpdated(context)
+        reschedule(context)
+    }
 }

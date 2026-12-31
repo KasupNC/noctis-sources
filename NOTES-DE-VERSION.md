@@ -2,6 +2,17 @@
 
 La version la plus récente est en haut. L'essentiel, une ligne par nouveauté utile.
 
+## 0.1.0.2 (2026-12-31)
+
+Noctis se met à jour sans repasser par GitHub.
+
+### Nouveautés
+- Noctis cherche ses nouvelles versions, les télécharge et lance leur installation. Votre journal est conservé.
+- L'accueil prévient quand une version est disponible. L'icône du téléphone, en haut, ouvre « Mises à jour ».
+
+### Changements
+- Noctis demande maintenant l'accès à Internet, seulement pour ses mises à jour. Votre journal n'est jamais envoyé.
+
 ## 0.1.0.1 (2026-12-31)
 
 Première version d'essai pour Android.

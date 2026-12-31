@@ -78,6 +78,14 @@ class DomainTest {
         }
     }
 
+    @Test fun `une description de version douteuse est refusée`() {
+        val good = Release("0.1.0.3", 10003, "Noctis-0.1.0.3-essai.apk", 7, "a".repeat(64), listOf("Été"))
+        assertEquals(good, parseRelease(good.toText()))
+        for (bad in listOf(good.copy(file = "../x.apk"), good.copy(file = "a/b.apk"), good.copy(file = "x.exe"), good.copy(sha256 = "abc"), good.copy(size = 0)))
+            assertNull(parseRelease(bad.toText()))
+        assertNull(parseRelease("<html>"))
+    }
+
     @Test fun `tout éteint, aucun rappel`() {
         assertNull(nextReminder(Instant.fromEpochSeconds(0), ReminderSettings(), noumea))
         assertNull(nextReminder(Instant.fromEpochSeconds(0), ReminderSettings(practiceEnabled = true, kinds = emptySet()), noumea))

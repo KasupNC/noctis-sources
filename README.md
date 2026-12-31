@@ -2,7 +2,7 @@
 
 Journal de la vie nocturne et pratique de l'éveil : rêves, rêves lucides, cauchemars, cauchemars lucides, sorties astrales, paralysies du sommeil, résumé de chaque nuit, tests de la réalité, analyse de la réalité, présence au corps, et leurs rappels.
 
-Tout reste sur l'appareil. L'application Android ne demande pas l'accès à Internet.
+Tout reste sur l'appareil. L'application Android va sur Internet seulement pour chercher ses mises à jour sur GitHub.
 
 ## Organisation
 
@@ -20,7 +20,7 @@ Kotlin et Compose Multiplatform : un seul code pour Android et, ensuite, Windows
 
 Il faut un JDK 21 et le SDK Android (chemin dans `local.properties` : `sdk.dir=…`).
 
-- `./gradlew :shared:jvmTest` : les essais. `ScreensTest` parcourt l'application et range une image de chaque écran dans `shared/build/captures`. Sous Linux, régler `LC_ALL=C.UTF-8`, car les essais ont des noms accentués.
+- `./gradlew :shared:jvmTest :androidApp:testEssaiDebugUnitTest` : les essais. `ScreensTest` parcourt l'application et range une image de chaque écran dans `shared/build/captures`. Sous Linux, régler `LC_ALL=C.UTF-8`, car les essais ont des noms accentués.
 - `./gradlew :androidApp:assembleEssaiRelease` : l'APK d'essai. `assemblePubliqueRelease` : l'APK public.
 - `./gradlew :desktopApp:run` : l'ébauche Windows.
 
@@ -29,6 +29,14 @@ Il faut un JDK 21 et le SDK Android (chemin dans `local.properties` : `sdk.dir=�
 - Essai : `nc.kasup.noctis.essai`, « Noctis Essai », icône verte. Publique : `nc.kasup.noctis`, « Noctis », icône bleu nuit. Les deux s'installent côte à côte et ne partagent rien.
 - Numéro dans `gradle.properties` : quatre nombres pour un essai (0.1.0.1), trois pour une version publique. `noctis.versionCode` doit augmenter à chaque fois.
 - Dépôts : le code ici, les APK d'essai dans `noctis-test`, les versions publiées dans `noctis-download`, seulement après validation des essais par l’équipe.
+
+## Mises à jour depuis l'application
+
+- Essai : `noctis-test` est privé (choix de l’équipe). Chacun crée un accès GitHub en lecture seule, limité à ce dépôt, et le colle dans « Mises à jour ». Il est chiffré par le téléphone (`TokenStore.kt`), jamais dans le code, l'APK ou une sauvegarde.
+- Publique : sans accès, dans la dernière « Release » de `noctis-download`, qui doit contenir l'APK et `version.json`.
+- `version.json` décrit l'APK (numéro, taille, empreinte SHA-256, nouveautés). Noctis vérifie l'empreinte ; Android vérifie le nom de l'application et la signature.
+- Déposer un essai : augmenter les deux numéros dans `gradle.properties`, ajouter la section dans `NOTES-DE-VERSION.md`, puis `scripts/publier-essai.sh ../noctis-test`.
+- Essayer une mise à jour entière : `scripts/faux-github.py`, avec une version `debug`.
 
 ## Signature
 

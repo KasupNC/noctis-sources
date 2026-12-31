@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.TimeZone
 import nc.kasup.noctis.domain.ReminderSettings
+import nc.kasup.noctis.domain.Updater
 
 /** Ce que chaque système fait à sa manière. */
 interface Platform {
@@ -21,6 +22,9 @@ interface Platform {
     /** Faux tant qu'Android garde le droit de retarder les rappels, parfois d'une heure. */
     val exactReminders: StateFlow<Boolean>
     val zone: TimeZone get() = TimeZone.currentSystemDefault()
+
+    /** Rien là où Noctis ne sait pas encore se mettre à jour (Windows). */
+    val updater: Updater? get() = null
 
     suspend fun requestNotifications(): Boolean
     fun openNotificationSettings()

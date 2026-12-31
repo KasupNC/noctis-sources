@@ -13,6 +13,8 @@ class NoctisApplication : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val repository by lazy { openRepository(this, scope) }
 
+    val updater by lazy { AndroidUpdater(this, scope) }
+
     /** Le rappel que la personne vient de toucher, jusqu'à ce que l'écran l'ait suivi. */
     val target = MutableStateFlow<ReminderTarget?>(null)
 
