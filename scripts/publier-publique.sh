@@ -20,10 +20,9 @@ echo "Noctis $version est prête dans $sortie."
 [ -z "$(git status --porcelain)" ] || { echo "Il reste des changements non enregistrés." >&2; exit 1; }
 git fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "Ce code n'est pas encore sur GitHub." >&2; exit 1; }
-git tag -f "v$version" && git push -q origin "v$version"
 
 depot=KasupNC/noctis-download
-notes=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print("\n".join("- "+n for n in r["notes"]) + "\n\nAndroid 8 et suivants. Code source : https://github.com/KasupNC/noctis-sources/tree/v"+r["versionName"]+"\n\nSHA-256 de Noctis.apk : `"+r["sha256"]+"`")' "$sortie/version.json")
+notes=$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print("\n".join("- "+n for n in r["notes"]) + "\n\nAndroid 8 et suivants. Code source : https://github.com/KasupNC/noctis-sources/tree/"+sys.argv[2]+"\n\nSHA-256 de Noctis.apk : `"+r["sha256"]+"`")' "$sortie/version.json" "$(git rev-parse HEAD)")
 # Brouillon d'abord : personne ne voit une version dont il manque un fichier.
 id=$(gh api "repos/$depot/releases" -f tag_name="v$version" -f name="Noctis $version" -f body="$notes" -F draft=true --jq .id)
 for f in Noctis.apk version.json; do
