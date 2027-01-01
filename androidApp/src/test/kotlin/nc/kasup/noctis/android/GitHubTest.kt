@@ -86,6 +86,16 @@ class GitHubTest {
         }
     }
 
+    /** À lancer après une publication : NOCTIS_EN_LIGNE=1 ./gradlew :androidApp:testPubliqueDebugUnitTest --tests '*en ligne*' */
+    @Test fun `la version publique en ligne se télécharge sans accès`() {
+        if (System.getenv("NOCTIS_EN_LIGNE") == null) return
+        val public = GitHub(trial = false)
+        val found = public.latest(null).release!!
+        public.download(found, null, target) {}
+        assertEquals(found.size, target.length())
+        println("En ligne : ${found.versionName}, ${found.file}")
+    }
+
     @Test fun `la fin de l'accès`() {
         val now = LocalDateTime.of(2026, 12, 31, 0, 0)
         assertEquals(1, AndroidUpdater.daysLeft("2027-01-01 03:59:32 UTC", now))

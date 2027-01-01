@@ -16,12 +16,12 @@ class Found(val release: Release?, val expires: String?)
 
 /**
  * Lit les versions sur GitHub. L'essai passe par l'API, avec l'accès de la personne, dans un dépôt privé ;
- * la version publique lit les fichiers joints à la dernière « Release », sans accès.
+ * la version publique lit les fichiers de noctis-download, ouvert à tous, sans accès.
  */
 class GitHub(private val trial: Boolean, private val apiHost: String = "https://api.github.com") {
     private fun url(file: String) =
         if (trial) "$apiHost/repos/KasupNC/noctis-test/contents/$file?ref=main"
-        else "https://github.com/KasupNC/noctis-download/releases/latest/download/$file"
+        else "https://raw.githubusercontent.com/KasupNC/noctis-download/main/$file"
 
     private fun <T> get(file: String, token: String?, read: (HttpURLConnection) -> T): T {
         val c = URL(url(file)).openConnection() as HttpURLConnection

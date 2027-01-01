@@ -4,7 +4,7 @@ Journal de la vie nocturne et pratique de l'éveil : rêves, rêves lucides, cau
 
 Tout reste sur l'appareil. L'application Android va sur Internet seulement pour chercher ses mises à jour sur GitHub.
 
-**[Télécharger Noctis pour Android](https://github.com/KasupNC/noctis-download/releases/latest)** (Android 8 et suivants, gratuit)
+**[Télécharger Noctis pour Android](https://github.com/KasupNC/noctis-download/raw/main/Noctis.apk)** (Android 8 et suivants, gratuit)
 
 ## Organisation
 
@@ -30,15 +30,15 @@ Il faut un JDK 21 et le SDK Android (chemin dans `local.properties` : `sdk.dir=�
 
 - Essai : `nc.kasup.noctis.essai`, « Noctis Essai », icône verte. Publique : `nc.kasup.noctis`, « Noctis », icône bleu nuit. Les deux s'installent côte à côte et ne partagent rien.
 - Numéro dans `gradle.properties` : quatre nombres pour un essai (0.1.0.1), trois pour une version publique. `noctis.versionCode` doit augmenter à chaque fois.
-- Dépôts : le code ici, les versions publiques dans [`noctis-download`](https://github.com/KasupNC/noctis-download/releases/latest), les essais dans `noctis-test`, privé.
+- Dépôts : le code ici, les versions publiques dans [`noctis-download`](https://github.com/KasupNC/noctis-download), les essais dans `noctis-test`, privé.
 
 ## Mises à jour depuis l'application
 
-- Publique : sans compte ni clé, dans la dernière « Release » de `noctis-download`, qui contient `Noctis.apk` et `version.json`. Ces deux noms ne changent jamais.
+- Publique : sans compte ni clé, dans `noctis-download`. L'application lit `version.json`, puis l'APK qu'il nomme (`Noctis-0.1.1.apk`). `Noctis.apk` est une copie de la dernière version, à une adresse fixe pour le site.
 - Essai : `noctis-test` est privé. Chaque testeur crée un accès GitHub en lecture seule, limité à ce dépôt, et le colle dans « Mises à jour ». Il est chiffré par le téléphone (`TokenStore.kt`), jamais dans le code, l'APK ou une sauvegarde.
 - `version.json` décrit l'APK (numéro, taille, empreinte SHA-256, nouveautés). Noctis vérifie l'empreinte ; Android vérifie le nom de l'application et la signature.
 - Déposer un essai : augmenter les deux numéros dans `gradle.properties`, ajouter la section dans `NOTES-DE-VERSION.md`, puis `scripts/publier-essai.sh ../noctis-test`.
-- Publier une version publique : numéro à trois nombres, section dans `NOTES-DE-VERSION.md`, code envoyé sur GitHub, puis `scripts/publier-publique.sh --publier`.
+- Publier une version publique : numéro à trois nombres, section dans `NOTES-DE-VERSION.md`, code envoyé sur GitHub, puis `scripts/publier-publique.sh ../noctis-download`.
 - Essayer une mise à jour entière : `scripts/faux-github.py`, avec une version `debug`.
 
 ## Signature
