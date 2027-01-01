@@ -138,9 +138,9 @@ fun NightMoon(night: LocalDate, zone: TimeZone, modifier: Modifier) {
 private fun SummaryPanel(n: NightEntry?, onClick: () -> Unit) = Panel(onClick = onClick) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Résumé de la nuit", style = MaterialTheme.typography.titleMedium)
+            Text(if (n == null) "Raconter ma nuit" else "Ma nuit", style = MaterialTheme.typography.titleMedium)
             Text(
-                n?.let(::nightFacts)?.ifEmpty { null } ?: if (n == null) "Coucher, réveil, repos et quelques mots" else "",
+                n?.let(::nightFacts)?.ifEmpty { null } ?: if (n == null) "Votre récit, le coucher, le réveil et le repos" else "",
                 style = MaterialTheme.typography.bodyMedium, color = Night.Dim,
             )
         }
@@ -193,15 +193,23 @@ fun NightsScreen(nav: Nav, dreams: List<Dream>, nights: List<NightEntry>) {
     val keys = (byNight.keys + summaries.keys).sortedDescending()
     val counts = dreams.groupingBy { it.type }.eachCount()
 
-    TabList {
+    TabList(
+        // Toujours là, même quand la nuit a déjà ses récits : on fait plusieurs rêves par nuit.
+        bottom = {
+            val night = nav.currentNight().toString()
+            Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
+                MainButton("Raconter un rêve", Modifier.weight(1f).fillMaxHeight()) { nav.open(Screen.EditDream(0, night)) }
+                SecondButton("Raconter ma nuit", Modifier.weight(1f).fillMaxHeight()) { nav.open(Screen.EditNight(night)) }
+            }
+        },
+    ) {
         item { Text("Journal de la vie nocturne", Modifier.padding(top = 12.dp, bottom = 16.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium) }
         if (dreams.isEmpty() && nights.isEmpty()) {
             item {
                 Text(
                     "Vos nuits s’écriront ici. Au réveil, notez d’abord une image ou une émotion : le reste revient souvent ensuite.",
-                    Modifier.padding(bottom = 20.dp), color = Night.Dim, style = MaterialTheme.typography.bodyLarge,
+                    color = Night.Dim, style = MaterialTheme.typography.bodyLarge,
                 )
-                MainButton("Raconter un rêve") { nav.open(Screen.EditDream(0, nav.currentNight().toString())) }
             }
             return@TabList
         }
@@ -221,7 +229,7 @@ fun NightsScreen(nav: Nav, dreams: List<Dream>, nights: List<NightEntry>) {
                 Row(Modifier.padding(top = 28.dp, bottom = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                     NightMoon(date, zone, Modifier.size(26.dp))
                     Text(nightTitle(date, today), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                    IconButton({ nav.open(Screen.EditNight(k)) }) { Icon(Icons.Outlined.EditNote, "Résumé de cette nuit", tint = Night.Dim) }
+                    IconButton({ nav.open(Screen.EditNight(k)) }) { Icon(Icons.Outlined.EditNote, "Raconter cette nuit", tint = Night.Dim) }
                 }
                 summaries[k]?.let { n ->
                     nightFacts(n).takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(bottom = 10.dp), color = Night.Dim, style = MaterialTheme.typography.bodyMedium) }
@@ -343,7 +351,14 @@ private fun NightPicker(night: LocalDate, today: LocalDate, onPick: (LocalDate) 
 }
 
 @Composable
-fun NightEditor(nav: Nav, night: String) {
+fun NightEditor(nav: Nav, initial: String) {
+    var night by remember { mutableStateOf(initial) }
+    // Changer de nuit ouvre le récit de l'autre nuit ; celui-ci est enregistré en partant.
+    key(night) { NightForm(nav, night) { night = it } }
+}
+
+@Composable
+private fun NightForm(nav: Nav, night: String, onNight: (String) -> Unit) {
     val draft by produceState<Draft<NightEntry>?>(null) {
         value = Draft(
             nav.repo.night(night) ?: NightEntry(night, updatedAt = 0), nav.repo.scope,
@@ -356,8 +371,12 @@ fun NightEditor(nav: Nav, night: String) {
     var editingBed by remember { mutableStateOf(false) }
     var editingWake by remember { mutableStateOf(false) }
 
-    Page("Résumé de la nuit", nav::back, bottom = { MainButton("Terminer") { current.flush(); nav.close() } }) {
-        Text(nightTitle(LocalDate.parse(night), nav.today()), Modifier.padding(bottom = 20.dp), style = MaterialTheme.typography.headlineSmall)
+    Page("Raconter ma nuit", nav::back, bottom = { MainButton("Terminer") { current.flush(); nav.close() } }) {
+        NightPicker(LocalDate.parse(night), nav.today()) { onNight(it.toString()) }
+        Field(
+            n.summary, { current.edit { copy(summary = it) } }, "Comment s’est passée cette nuit ? L’endormissement, les réveils, l’ambiance…",
+            Modifier.padding(top = 12.dp, bottom = 16.dp), minLines = 6,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TimePanel("Coucher", n.bedMinutes, Modifier.weight(1f)) { editingBed = true }
             TimePanel("Réveil", n.wakeMinutes, Modifier.weight(1f)) { editingWake = true }
@@ -371,8 +390,6 @@ fun NightEditor(nav: Nav, night: String) {
             Text("Réveils nocturnes", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             Stepper(n.awakenings, 0..20, "réveil") { current.edit { copy(awakenings = it) } }
         }
-        Section("En quelques mots")
-        Field(n.summary, { current.edit { copy(summary = it) } }, "Comment s’est passée cette nuit ?", minLines = 5)
     }
     if (editingBed) TimeDialog("Heure du coucher", n.bedMinutes ?: (23 * 60), { editingBed = false }) { current.edit { copy(bedMinutes = it) } }
     if (editingWake) TimeDialog("Heure du réveil", n.wakeMinutes ?: (7 * 60), { editingWake = false }) { current.edit { copy(wakeMinutes = it) } }

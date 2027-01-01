@@ -2,6 +2,17 @@
 
 La version la plus récente est en haut. L'essentiel, une ligne par nouveauté utile.
 
+## 0.1.0.3 (2027-01-01)
+
+Le journal est toujours prêt à recevoir un récit.
+
+### Nouveautés
+- « Raconter un rêve » et « Raconter ma nuit » restent affichés en bas du journal, même quand la nuit a déjà ses récits.
+- « Raconter ma nuit » commence par votre récit, et permet de choisir une autre nuit.
+
+### Changements
+- Le menu « Nuits » s'appelle maintenant « Journal ».
+
 ## 0.1.0.2 (2026-12-31)
 
 Noctis se met à jour sans repasser par GitHub.

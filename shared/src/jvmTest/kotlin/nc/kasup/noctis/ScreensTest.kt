@@ -105,7 +105,7 @@ class ScreensTest {
 
     @Test fun `écrans vides`() = run {
         shot("01-accueil-vide")
-        tap("Nuits"); shot("02-nuits-vide")
+        tap("Journal"); waitText("Raconter un rêve"); shot("02-journal-vide")
         tap("Tests"); shot("03-tests-vide")
         tap("Pratiquer"); shot("04-pratiquer")
     }
@@ -113,7 +113,7 @@ class ScreensTest {
     @Test fun `écrans remplis`() = run {
         seed()
         waitText("La maison sous le lagon"); shot("10-accueil")
-        tap("Nuits"); waitText("Journal de la vie nocturne"); shot("11-nuits")
+        tap("Journal"); waitText("Journal de la vie nocturne"); waitText("Raconter un rêve"); shot("11-journal")
         tap("1 cauchemar"); assertTrue(onAllNodes(hasText("Train sans gare")).fetchSemanticsNodes().isEmpty())
         tap("1 cauchemar")
         tap("Tests"); waitText("Journal des tests"); shot("12-tests")
@@ -183,11 +183,30 @@ class ScreensTest {
     }
 
     @Test fun `résumé de la nuit`() = run {
-        tap("Résumé de la nuit"); waitText("Réveils nocturnes")
+        tap("Raconter ma nuit"); waitText("Réveils nocturnes")
         tap("Coucher"); waitText("Heure du coucher"); shot("60-heure"); onAllNodes(hasText("Choisir") and hasClickAction()).onLast().performClick()
         waitText(clock(23 * 60))
         onNode(hasSetTextAction()).performTextInput("Calme"); shot("61-resume"); tap("Terminer")
         until("résumé enregistré") { repo.nights.first().singleOrNull()?.let { it.bedMinutes == 1380 && it.summary == "Calme" } == true }
+    }
+
+    @Test fun `écrire encore quand la nuit a déjà ses récits`() = run {
+        seed(); tap("Journal"); waitText("La maison sous le lagon")
+        tap("Raconter un rêve"); waitText("Émotions")
+        onNode(hasContentDescription("Titre")).performTextInput("Deuxième rêve"); tap("Terminer")
+        waitText("Journal de la vie nocturne")
+        until("deux rêves la même nuit") { repo.dreams.first().count { it.night == "2026-12-30" } == 3 }
+        tap("Raconter ma nuit"); waitText("Endormi vite"); shot("62-ma-nuit")
+        // Changer de nuit garde chaque récit à sa place.
+        onNode(hasSetTextAction()).performTextInput("Ajout. ")
+        onNode(hasContentDescription("Nuit précédente")).performClick(); waitText("Nuit du 29 au 30")
+        waitUntil("récit vide", 8000) { onAllNodes(hasText("Endormi vite", substring = true)).fetchSemanticsNodes().isEmpty() }
+        waitUntil("formulaire prêt", 8000) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size == 1 }
+        onNode(hasSetTextAction()).performTextInput("Orage"); tap("Terminer")
+        until("deux récits") {
+            val n = repo.nights.first().associate { it.night to it.summary }
+            n["2026-12-29"] == "Orage" && n["2026-12-30"].let { it != null && "Ajout." in it && "Endormi vite" in it }
+        }
     }
 
     @Test fun rappels() = run {
@@ -226,5 +245,6 @@ class ScreensTest {
     @Test fun `très grand texte`() = run(1.6f) {
         seed(); waitText("Endormi vite"); shot("90-grand-accueil")
         tap("Cauchemar lucide"); waitText("Émotions"); shot("91-grand-recit")
+        onNode(hasContentDescription("Retour")).performClick(); waitText("Endormi vite"); tap("Journal"); waitText("Raconter un rêve"); shot("92-grand-journal")
     }
 }

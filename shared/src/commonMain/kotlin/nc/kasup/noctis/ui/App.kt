@@ -33,7 +33,7 @@ import nc.kasup.noctis.domain.nightFor
 
 enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Accueil", Icons.Outlined.Bedtime),
-    NIGHTS("Nuits", Icons.AutoMirrored.Outlined.MenuBook),
+    NIGHTS("Journal", Icons.AutoMirrored.Outlined.MenuBook),
     PRACTICE("Pratiquer", Icons.Outlined.PanTool),
     TESTS("Tests", Icons.Outlined.Checklist),
 }
@@ -184,15 +184,18 @@ private fun Tabs(nav: Nav, content: @Composable (Tab) -> Unit) {
     }
 }
 
-/** La liste défilante d'un onglet. */
+/** La liste défilante d'un onglet. [bottom] reste affiché sous la liste. */
 @Composable
-fun TabList(content: LazyListScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().statusBarsPadding(), Alignment.TopCenter) {
+fun TabList(bottom: (@Composable () -> Unit)? = null, content: LazyListScope.() -> Unit) = Column(
+    Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    Box(Modifier.weight(1f).fillMaxWidth(), Alignment.TopCenter) {
         LazyColumn(
             Modifier.fillMaxHeight().widthIn(max = MaxContent).fillMaxWidth(), rememberLazyListState(),
             contentPadding = PaddingValues(start = Edge, end = Edge, top = 12.dp, bottom = 32.dp), content = content,
         )
     }
+    if (bottom != null) Box(Modifier.widthIn(max = MaxContent).fillMaxWidth().padding(horizontal = Edge, vertical = 12.dp)) { bottom() }
 }
 
 /** Intercepte le retour tant que [active]. */

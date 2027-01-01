@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nc.kasup.noctis.data.DreamType
@@ -85,16 +86,21 @@ fun Page(
     }
 }
 
+/** Assez serré pour que deux boutons tiennent côte à côte sur une ligne. */
+private val ButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+
 @Composable
 fun MainButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = enabled, shape = MaterialTheme.shapes.medium) { Text(text) }
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 54.dp), enabled = enabled, shape = MaterialTheme.shapes.medium, contentPadding = ButtonPadding) {
+        Text(text, textAlign = TextAlign.Center)
+    }
 
 @Composable
 fun SecondButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
     OutlinedButton(
         onClick, modifier.heightIn(min = 54.dp), shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, Night.Line), colors = ButtonDefaults.outlinedButtonColors(contentColor = Night.Moon),
-    ) { Text(text) }
+        border = BorderStroke(1.dp, Night.Line), colors = ButtonDefaults.outlinedButtonColors(contentColor = Night.Moon), contentPadding = ButtonPadding,
+    ) { Text(text, textAlign = TextAlign.Center) }
 
 @Composable
 fun Section(title: String, modifier: Modifier = Modifier, help: String? = null) {
