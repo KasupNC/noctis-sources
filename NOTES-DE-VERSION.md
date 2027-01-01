@@ -7,7 +7,7 @@ La version la plus récente est en haut. L'essentiel, une ligne par nouveauté u
 Noctis est réalisé par l'équipe Kasup.nc.
 
 ### Nouveautés
-- Trouvez nos adresses dans Réglages : support@kasup.nc pour le support technique, contact@kasup.nc pour toute autre question.
+- Trouvez nos adresses en bas de « Sauvegarde » : support@kasup.nc pour le support technique, contact@kasup.nc pour toute autre question.
 
 ## 0.1.1 (2027-01-02)
 
