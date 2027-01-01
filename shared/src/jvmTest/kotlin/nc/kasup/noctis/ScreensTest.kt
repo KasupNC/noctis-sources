@@ -276,7 +276,7 @@ class ScreensTest {
         tap("Enregistrer une sauvegarde"); until("fichier écrit") { platform.exported != null }
         platform.toImport = "n’importe quoi"; tap("Reprendre une sauvegarde"); waitText("n’est pas une sauvegarde")
         shot("81-refus")
-        tap("Logiciel libre et gratuit : code source et licences"); waitText("Noctis est libre et gratuit"); shot("82-licences")
+        tap("Logiciel libre et gratuit : contact, code source et licences"); waitText("Noctis est libre et gratuit"); waitText("support@kasup.nc"); waitText("contact@kasup.nc"); shot("82-licences")
         tap("GNU AGPL, version 3"); waitText("GNU AFFERO GENERAL PUBLIC LICENSE"); tap("Police Literata"); waitText("The Literata Project Authors")
     }
 

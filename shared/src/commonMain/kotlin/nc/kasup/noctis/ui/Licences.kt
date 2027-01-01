@@ -11,6 +11,8 @@ import androidx.compose.ui.unit.dp
 import nc.kasup.noctis.resources.Res
 
 const val SOURCE_URL = "https://github.com/KasupNC/noctis-sources"
+const val SUPPORT_EMAIL = "support@kasup.nc"
+const val CONTACT_EMAIL = "contact@kasup.nc"
 
 private class Licence(val title: String, val detail: String, val file: String)
 
@@ -33,9 +35,18 @@ fun LicencesScreen(nav: Nav) {
             "Vous pouvez lire son code, le modifier et le partager, aux conditions de la licence GNU AGPL, version 3. Il est fourni sans aucune garantie.",
             Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge, color = Night.Dim,
         )
-        Text("© 2026-2027 KasupNC", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Night.Dim)
+        Text("© 2026-2027 Équipe Kasup.nc", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Night.Dim)
         SecondButton("Voir le code source", Modifier.fillMaxWidth().padding(top = 16.dp)) {
             runCatching { links.openUri(SOURCE_URL) }.onFailure { nav.say("Aucun navigateur n’a pu s’ouvrir.") }
+        }
+        Section("Nous écrire", help = "Touchez une adresse pour ouvrir votre messagerie")
+        listOf("Support technique" to SUPPORT_EMAIL, "Toute autre question" to CONTACT_EMAIL).forEach { (subject, address) ->
+            Panel(Modifier.padding(bottom = 8.dp), {
+                runCatching { links.openUri("mailto:$address") }.onFailure { nav.say("Aucune messagerie n’a pu s’ouvrir. Écrivez à $address.") }
+            }) {
+                Text(subject, style = MaterialTheme.typography.titleMedium)
+                Text(address, style = MaterialTheme.typography.bodyMedium, color = Night.Dim)
+            }
         }
         Section("Licences", help = "Noctis, et ce qu’il contient d’autres logiciels libres")
         LICENCES.forEach { l ->

@@ -44,6 +44,13 @@ Ouvrez le fichier sur votre téléphone, puis acceptez d'installer une applicati
 - Code de cette version : https://github.com/KasupNC/noctis-sources/tree/{commit}, sous licence GNU AGPL version 3.
 - SHA-256 de `Noctis.apk` : `{r['sha256']}`
 - L'application lit `version.json` et l'APK qu'il nomme : ne pas les retirer.
+
+## Contact
+
+Noctis est réalisé par l'équipe Kasup.nc.
+
+- Support technique : support@kasup.nc
+- Toute autre question : contact@kasup.nc
 """)
 PY
 cp LICENSE "$cible/"

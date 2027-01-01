@@ -52,9 +52,16 @@ La variable `NOCTIS_SIGNATURE` donne le chemin d'un fichier `signature.propertie
 - Une nuit porte la date du soir où elle commence. Avant 18 h, on raconte la nuit passée.
 - Une seule alarme Android est posée à la fois ; celle qui sonne pose la suivante (`Reminders.kt`). Les heures « par surprise » sont tirées d'après la date, donc toujours recalculables.
 
+## Contact
+
+Noctis est réalisé par l'équipe Kasup.nc.
+
+- Support technique : support@kasup.nc
+- Toute autre question : contact@kasup.nc
+
 ## Licence
 
-Copyright © 2026-2027 KasupNC.
+Copyright © 2026-2027 Équipe Kasup.nc.
 
 Noctis est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la licence publique générale GNU Affero, version 3, publiée par la Free Software Foundation. Il est fourni sans aucune garantie. Le texte complet est dans [`LICENSE`](LICENSE).
 
