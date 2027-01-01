@@ -137,6 +137,9 @@ fun DataScreen(nav: Nav) {
             }
         }
         Text("Rien n’est effacé : le contenu du fichier s’ajoute à votre journal.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Night.Dim)
-        Text("Version ${nav.platform.versionName}", Modifier.padding(top = 40.dp), style = MaterialTheme.typography.bodySmall, color = Night.Dim)
+        Panel(Modifier.padding(top = 32.dp), { nav.open(Screen.Licences) }) {
+            Text("Noctis ${nav.platform.versionName}", style = MaterialTheme.typography.titleMedium)
+            Text("Logiciel libre et gratuit : code source et licences", style = MaterialTheme.typography.bodyMedium, color = Night.Dim)
+        }
     }
 }

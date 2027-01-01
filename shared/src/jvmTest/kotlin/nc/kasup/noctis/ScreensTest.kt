@@ -46,7 +46,7 @@ class ScreensTest {
         var toImport: String? = null
         var scheduled: ReminderSettings? = null
         override val versionName = "0.1.0.1"
-        override val trial = true
+        override var trial = true
         override val remindersSupported = true
         override val notificationsAllowed = MutableStateFlow(true)
         override val exactReminders = MutableStateFlow(true)
@@ -66,20 +66,27 @@ class ScreensTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val repo = openRepository(Files.createTempDirectory("noctis").resolve("t.db").toFile(), scope) { now.toEpochMilliseconds() }
 
-    private fun run(scale: Float = 1f, block: suspend ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(400, 860) {
+    private var folder = "captures"
+
+    private fun run(scale: Float = 1f, density: Float = 1f, block: suspend ComposeUiTest.() -> Unit) = runDesktopComposeUiTest((400 * density).toInt(), (860 * density).toInt()) {
         mainClock.autoAdvance = true
         setContent {
-            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) { Box(Modifier.size(400.dp, 860.dp)) { App(repo, platform, target, clock) } }
+            CompositionLocalProvider(LocalDensity provides Density(density, scale)) { Box(Modifier.size(400.dp, 860.dp)) { App(repo, platform, target, clock) } }
         }
-        waitText("Noctis Essai")
+        waitText(if (platform.trial) "Noctis Essai" else "Raconter ma nuit")
         block()
     }
 
     private fun ComposeUiTest.waitText(t: String) = waitUntil("« $t » attendu", 8000) { onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() }
     private fun ComposeUiTest.shot(name: String) {
         waitForIdle()
-        val f = File("build/captures/$name.png").apply { parentFile.mkdirs() }
+        val f = File("build/$folder/$name.png").apply { parentFile.mkdirs() }
         ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", f)
+    }
+    /** Sans attendre la fin des animations : pendant une séance, elles ne s'arrêtent pas. */
+    private fun ComposeUiTest.shotNow(name: String) {
+        val f = File("build/$folder/$name.png").apply { parentFile.mkdirs() }
+        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", f)
     }
     private fun ComposeUiTest.tap(t: String) { onAllNodes(hasText(t) and hasClickAction()).onFirst().apply { runCatching { performScrollTo() } }.performClick(); waitForIdle() }
     private fun ComposeUiTest.until(what: String, check: suspend () -> Boolean) = waitUntil(what, 8000) { runBlocking { check() } }
@@ -102,6 +109,35 @@ class ScreensTest {
     }
 
     @AfterTest fun end() = scope.cancel()
+
+    /** Les images du site, avec la version publique : NOCTIS_IMAGES=1 ./gradlew :shared:jvmTest --tests '*images du site*' */
+    @Test fun `images du site`() {
+        if (System.getenv("NOCTIS_IMAGES") == null) return
+        folder = "images-site"
+        platform.trial = false
+        run(density = 3f) {
+            seed(); waitText("Endormi vite"); shot("10-accueil")
+            tap("Rêve lucide"); waitText("Émotions")
+            onNode(hasContentDescription("Titre")).performTextInput("La maison sous le lagon")
+            onNode(hasContentDescription("À quel moment", substring = true)).performTextInput("Je marche dans la maison de mon enfance, mais les fenêtres donnent sur le lagon. Je compte mes doigts : il y en a sept. Je comprends que je rêve et je traverse la vitre.")
+            shot("20-recit")
+            waitUntil("récit enregistré", 8000) { onAllNodes(hasContentDescription("Supprimer")).fetchSemanticsNodes().isNotEmpty() }
+            onNode(hasContentDescription("Supprimer")).performClick(); tap("Supprimer"); waitText("Endormi vite")
+            waitUntil("message parti", 20_000) { onAllNodes(hasText("Expérience supprimée")).fetchSemanticsNodes().isEmpty() }
+            tap("Journal"); waitText("Journal de la vie nocturne"); shot("11-journal")
+            tap("Tests"); waitText("Journal des tests"); shot("12-tests")
+            tap("Pratiquer"); tap("Test de la réalité"); waitText("Et si c’était un rêve ?"); tap("Compter ses doigts"); tap("Je suis éveillé"); shot("30-test")
+            onNode(hasContentDescription("Retour")).performClick(); waitText("Pratiquer l’éveil")
+            tap("Analyse de la réalité"); waitText("Où suis-je ?"); onNode(hasSetTextAction()).performTextInput("Sur la terrasse. Il fait encore chaud, j’entends les vagues et un chien au loin."); shot("40-analyse")
+            tap("Suivant"); onNode(hasContentDescription("Retour")).performClick(); onNode(hasContentDescription("Retour")).performClick(); tap("Quitter"); waitText("Pratiquer l’éveil")
+            tap("Régler les rappels"); waitText("Dans la journée"); tap("Dans la journée"); waitText("Nombre par jour"); tap("Présence au corps"); tap("Au réveil"); shot("70-rappels")
+            onNode(hasContentDescription("Retour")).performClick(); waitText("Pratiquer l’éveil")
+            tap("Présence au corps"); waitText("Revenir au corps"); tap("1 min")
+            mainClock.autoAdvance = false
+            onNode(hasText("Commencer")).performClick(); mainClock.advanceTimeBy(500); Thread.sleep(24_000); mainClock.advanceTimeBy(300); mainClock.advanceTimeBy(1500)
+            shotNow("51-seance")
+        }
+    }
 
     @Test fun `écrans vides`() = run {
         shot("01-accueil-vide")
@@ -174,7 +210,7 @@ class ScreensTest {
         shot("50-presence")
         mainClock.autoAdvance = false
         onNode(hasText("Commencer")).performClick(); mainClock.advanceTimeBy(1500); 
-        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/captures/51-seance.png"))
+        shotNow("51-seance")
         onNode(hasText("Terminer maintenant")).performClick(); mainClock.autoAdvance = true
         waitText("Comment êtes-vous maintenant ?")
         onNode(hasContentDescription("Votre présence après la séance, 5 sur 5")).performClick(); shot("52-apres")
@@ -240,6 +276,8 @@ class ScreensTest {
         tap("Enregistrer une sauvegarde"); until("fichier écrit") { platform.exported != null }
         platform.toImport = "n’importe quoi"; tap("Reprendre une sauvegarde"); waitText("n’est pas une sauvegarde")
         shot("81-refus")
+        tap("Logiciel libre et gratuit : code source et licences"); waitText("Noctis est libre et gratuit"); shot("82-licences")
+        tap("GNU AGPL, version 3"); waitText("GNU AFFERO GENERAL PUBLIC LICENSE"); tap("Police Literata"); waitText("The Literata Project Authors")
     }
 
     @Test fun `très grand texte`() = run(1.6f) {

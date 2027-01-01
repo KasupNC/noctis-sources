@@ -46,6 +46,7 @@ sealed interface Screen {
     data object Reminders : Screen
     data object Data : Screen
     data object Updates : Screen
+    data object Licences : Screen
 }
 
 /** La navigation et ce que tous les écrans partagent. */
@@ -156,6 +157,7 @@ fun App(repo: Repository, platform: Platform, target: MutableStateFlow<ReminderT
                         is Screen.ShowPractice -> PracticeDetail(nav, top.id)
                         Screen.Reminders -> RemindersScreen(nav)
                         Screen.Data -> DataScreen(nav)
+                        Screen.Licences -> LicencesScreen(nav)
                         Screen.Updates -> nav.platform.updater?.let { UpdatesScreen(nav, it) }
                     }
                 }

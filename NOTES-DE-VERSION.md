@@ -2,6 +2,18 @@
 
 La version la plus récente est en haut. L'essentiel, une ligne par nouveauté utile.
 
+## 0.1.1 (2027-01-02)
+
+Première version publique, gratuite et libre.
+
+### Nouveautés
+- Racontez vos rêves, rêves lucides, cauchemars, cauchemars lucides, sorties astrales et paralysies du sommeil, ou toute votre nuit.
+- Faites un test de la réalité, une analyse de la réalité ou une présence au corps guidée, et retrouvez tout dans le journal des tests.
+- Programmez des rappels dans la journée, au réveil et au coucher.
+- Gardez votre journal sur votre téléphone, avec une sauvegarde dans un fichier.
+- Mettez Noctis à jour depuis l'application, sans compte ni clé.
+- Lisez et partagez le code : Noctis est un logiciel libre, sous licence GNU AGPL version 3.
+
 ## 0.1.0.3 (2027-01-01)
 
 Le journal est toujours prêt à recevoir un récit.
